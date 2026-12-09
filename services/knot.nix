@@ -25,6 +25,15 @@
         trusted_proxy_header = "x-forwarded-for";
         trusted_proxies = ["127.0.0.1" "::1"];
       };
+      # tangled.org's mirrors back code/file search; unlisted indexers get 403 on registerNotify
+      sync.indexers =
+        map (did: {
+          inherit did;
+          lxm = ["org.tangled.git.uploadPack" "com.atproto.sync.getRepo"];
+        }) [
+          "did:web:mirror.tangled.network"
+          "did:web:mirror.next.tangled.org"
+        ];
     };
   };
 
