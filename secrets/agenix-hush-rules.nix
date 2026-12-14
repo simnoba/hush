@@ -7,4 +7,6 @@ let
 in {
   "cloudflared-tunnel-token.age".publicKeys = [simon skykanin hush];
   "knot-env.age".publicKeys = [simon skykanin hush];
+  # Cloudflare API token with Zone:DNS:Edit on plue.space (used by cloudflare-dyndns)
+  "cloudflare-dns-token.age".publicKeys = [simon skykanin hush];
 }
