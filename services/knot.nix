@@ -4,7 +4,7 @@
   age.secrets."knot-env".file = ../secrets/knot-env.age;
 
   # Frontend is tangled.org: register knot.plue.space under Settings → Knots there.
-  # HTTP (127.0.0.1:5555) is exposed through the cloudflared tunnel.
+  # HTTP (127.0.0.1:5555) is exposed through caddy on :443.
   services.tangled.knot-rs = {
     enable = true;
     environmentFile = config.age.secrets."knot-env".path;
@@ -37,6 +37,22 @@
     };
   };
 
-  networking.firewall.allowedTCPPorts = [22];
+  # knot.plue.space is DNS-only (not tunnelled) so git over ssh on :22 works without cloudflared.
+  services.caddy = {
+    enable = true;
+    virtualHosts."knot.plue.space".extraConfig = "reverse_proxy 127.0.0.1:5555";
+  };
+
+  # residential IP may change; keep the knot.plue.space A record pointing at it
+  age.secrets."cloudflare-dns-token".file = ../secrets/cloudflare-dns-token.age;
+  services.cloudflare-dyndns = {
+    enable = true;
+    apiTokenFile = config.age.secrets."cloudflare-dns-token".path;
+    domains = ["knot.plue.space"];
+    proxied = false;
+    ipv6 = false;
+  };
+
+  networking.firewall.allowedTCPPorts = [22 80 443];
   networking.firewall.allowedUDPPorts = [22];
 }
